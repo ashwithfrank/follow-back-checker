@@ -1,0 +1,5 @@
+*.zip
+followers*
+following*
+connections/
+.DS_Store
