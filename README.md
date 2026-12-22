@@ -12,7 +12,7 @@ See which Instagram accounts you follow that don’t follow you back. No login, 
 ## Features
 - Reads ZIP, JSON and HTML exports
 - Search and copy results, open each profile
-- Single file, works offline, light and dark mode
+- Single file, works offline, top bar with a light/dark toggle
 
 ## Privacy
 Everything runs in your browser. The page’s Content-Security-Policy blocks it from loading or sending data in the background. Never commit your export to Git.

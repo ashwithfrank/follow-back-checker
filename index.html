@@ -8,9 +8,9 @@
 <meta name="claude:search" content="A tool that finds Instagram accounts you follow that do not follow you back. You load your Instagram data export or paste two username lists, then search, open and copy the results. Also works as an unfollower or non-follower checker.">
 <style>
 :root{--bg:#eef0f4;--card:#fff;--ink:#14161c;--mute:#5b6070;--acc:#2f5bea;--on:#fff;--line:#dde0e8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101217;--card:#1a1d25;--ink:#eceef4;--mute:#9ea4b5;--acc:#8aa6ff;--on:#101217;--line:#2c313d;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101217;--card:#1a1d25;--ink:#eceef4;--mute:#9ea4b5;--acc:#8aa6ff;--on:#101217;--line:#2c313d;color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom,0)}
 main{max-width:60rem;margin:auto;padding:1rem;display:grid;gap:.75rem;grid-template-columns:repeat(6,1fr)}
 section,header,details{grid-column:span 6;background:var(--card);border-radius:20px;padding:1.25rem;min-width:0}
 h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 .5rem}
@@ -23,21 +23,30 @@ button{font:inherit;font-weight:600;background:var(--acc);color:var(--on);border
 a{color:var(--acc);overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
 #list{list-style:none;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))}
 #list li{border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;margin:0}
+:root[data-theme=dark]{--bg:#101217;--card:#1a1d25;--ink:#eceef4;--mute:#9ea4b5;--acc:#8aa6ff;--on:#101217;--line:#2c313d;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--line);padding:calc(.6rem + env(safe-area-inset-top,0px)) 1rem .6rem}
+nav div{max-width:58rem;margin:auto;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+nav b{margin-right:auto}nav a{text-decoration:none;color:var(--ink)}
+nav button{background:none;color:var(--ink);border:1px solid var(--line);padding:.3rem .7rem}
+footer{text-align:center;color:var(--mute);padding:1.5rem 1rem}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(min-width:44rem){header{grid-column:span 4}.drop{grid-column:span 2}.s{grid-column:span 2}.half{grid-column:span 3;align-self:start}}
 </style>
 </head>
 <body>
+<nav aria-label="Main"><div><b>Follow-back checker</b><a href="#check">Check</a><a href="#help" id="helplink">How it works</a><a href="https://github.com/ashwithfrank/follow-back-checker">GitHub</a><button id="theme" type="button">Theme</button></div></nav>
 <main>
 <header><h1>Who doesn’t follow you back?</h1><p>Load your Instagram export and see the list in seconds.</p></header>
-<section class="drop"><h2><label for="files">Choose your Instagram ZIP</label></h2><div>Or the following and followers files.</div><input id="files" type="file" multiple accept=".zip,.json,.html"></section>
+<section class="drop" id="check"><h2><label for="files">Choose your Instagram ZIP</label></h2><div>Or the following and followers files.</div><input id="files" type="file" multiple accept=".zip,.json,.html"></section>
 <section class="s"><h2>No login</h2><p>Your password is never asked for.</p></section>
 <section class="s"><h2>No upload</h2><p>Files are read inside your browser.</p></section>
 <section class="s"><h2>No auto-unfollow</h2><p>You decide, one profile at a time.</p></section>
-<details class="half"><summary>How to get your files</summary><ol><li>Open Accounts Center, then “Your information and permissions”.</li><li>Choose to export (or download) your information, to your device.</li><li>Select “Followers and following”, date range “All time”, format JSON.</li><li>Download the ZIP when it’s ready.</li></ol></details>
+<details class="half" id="help"><summary>How to get your files</summary><ol><li>Open Accounts Center, then “Your information and permissions”.</li><li>Choose to export (or download) your information, to your device.</li><li>Select “Followers and following”, date range “All time”, format JSON.</li><li>Download the ZIP when it’s ready.</li></ol></details>
 <details class="half"><summary>Paste usernames instead</summary><p><label>Accounts you follow<textarea id="a"></textarea></label></p><p><label>Your followers<textarea id="b"></textarea></label></p><button id="go">Compare lists</button></details>
 <section><p id="msg" role="status">Your results will appear here.</p><div id="out" hidden><input id="q" type="search" placeholder="Search usernames" aria-label="Search usernames"><p><button id="copy">Copy list</button></p><ul id="list"></ul></div></section>
 </main>
+<footer>Runs entirely in your browser. Not affiliated with Instagram or Meta.</footer>
 <script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -104,6 +113,16 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(result.join('\n'));$('copy').textContent='Copied'}
   catch(e){$('copy').textContent='Copy blocked, select the names instead'}
 };
+</script>
+<script>
+const root=document.documentElement;
+try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}
+document.getElementById('theme').onclick=()=>{
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}
+};
+document.getElementById('helplink').onclick=()=>{document.getElementById('help').open=true};
 </script>
 </body>
 </html>
